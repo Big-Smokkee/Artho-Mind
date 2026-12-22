@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
+import { useLang } from "../lang.jsx";
 
 const links = [
   ["/", "Dashboard"],
@@ -7,11 +8,13 @@ const links = [
   ["/advisor", "Spend Advisor"],
   ["/goals", "Savings & Loans"],
   ["/invest", "Invest"],
+  ["/coach", "AI Coach"],
   ["/profile", "Profile"],
 ];
 
 export default function Layout() {
   const { user, logout } = useAuth();
+  const { lang, toggle, t } = useLang();
   return (
     <>
       <header className="topbar">
@@ -19,13 +22,14 @@ export default function Layout() {
         <nav>
           {links.map(([to, label]) => (
             <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
-              {label}
+              {t(label)}
             </NavLink>
           ))}
         </nav>
         <div className="user">
           <span>{user.name}</span>
-          <button className="btn small ghost" onClick={logout}>Logout</button>
+          <button className="btn small ghost" onClick={toggle}>{lang === "en" ? "বাংলা" : "English"}</button>
+          <button className="btn small ghost" onClick={logout}>{t("Logout")}</button>
         </div>
       </header>
       <main className="container">
