@@ -2,44 +2,43 @@
 
 An adaptive multi-agent personal finance assistant for students.
 
-| Agent type | Where | What it does |
-|---|---|---|
-| Model-based | `apps/api/src/services/summary.js` | Remembers income, loans, expenses |
-| Simple reflex | `apps/api/src/agents/reflex.js` | Budget and daily-limit warnings |
-| Goal-based | `apps/api/src/agents/planner.js` | Savings plan and loan repayment plan |
-| Utility-based (main) | `apps/api/src/agents/utility.js` | Scores and ranks spending options |
-| Learning | `apps/api/src/agents/learning.js` | Adapts utility weights from user choices |
+## Problem
+Students forget where their money went, overspend on things they do not need, and do not know what to spend, save or invest on.
 
-## Structure
+## Features
+Expense tracking, budget alerts, savings and loan plan, spending advisor, risk quiz, investment guidance, AI coach, Bangla/English navigation.
 
-```
-apps/api   Express + MongoDB (REST API and all agents)
-apps/web   React (Vite)
-```
+## How it works
+`React (apps/web)` → `Express API (apps/api)` → `MongoDB Atlas`. The AI Coach also calls Google Gemini.
 
-## Run the API
+1. The user sets income, savings and loans, and logs expenses.
+2. The API builds this month's picture of the user's money.
+3. Each agent reads that picture and answers one kind of question.
 
-1. Create a free MongoDB Atlas cluster and copy its connection string.
-2. `cp apps/api/.env.example apps/api/.env` and fill in `MONGO_URI` and `JWT_SECRET`.
-3. From the repo root: `npm install`, then `npm run dev:api`.
-4. Check http://localhost:5000/api/health
+## The agents
 
-## Test the agents
+| Type | File (apps/api/src) | Input | How it decides | Output |
+|---|---|---|---|---|
+| Model-based | services/summary.js | income, loans, expenses | keeps the current state: spent by type, money left | state used by other agents |
+| Simple reflex | agents/reflex.js | current state | if-then rules: budget 80% / 100% used, high daily spend, instalments over 40% of income | alerts |
+| Goal-based | agents/planner.js | income, loans | 50/30/20 split (70/20/10 with a heavy loan); highest-interest loan first | monthly plan, repayment plan |
+| Utility-based | agents/utility.js | options with cost, need, benefit, urgency | score = need×w1 + benefit×w2 + urgency×w3 − budget pressure×w4 | ranked options |
+| Learning | agents/learning.js | the option the user really chose | shifts the weights toward that choice (rate 0.1) | personal weights |
 
-`npm test`
+Supporting modules: `riskQuiz.js` (5 answers → Low/Medium/High), `investment.js` (rule-based guidance), `routes/coach.js` (LLM interview using the user's numbers).
 
-## API
+### Example
+A student rates "Book" (need 8, benefit 9, urgency 7) and "Fast food" (2, 2, 1). The utility agent ranks the book first. If the student often picks differently and presses **Teach**, the weights change and later rankings follow.
 
-| Method | Route | Purpose |
-|---|---|---|
-| POST | /api/auth/register, /api/auth/login | Sign up / log in (returns JWT) |
-| GET | /api/auth/me | Current user |
-| PUT | /api/profile | Income, savings, risk level |
-| GET/POST/DELETE | /api/expenses | Expense tracking |
-| GET/POST/DELETE | /api/loans | Loans |
-| GET | /api/dashboard | Summary, alerts, loan plan, pattern |
-| POST | /api/advisor/rank | Utility agent ranks options |
-| POST | /api/advisor/feedback | Learning agent updates weights |
-| GET | /api/invest | Rule-based investment guidance |
+## Run locally
+1. `cp apps/api/.env.example apps/api/.env` and fill `MONGO_URI`, `JWT_SECRET`, `GEMINI_API_KEY`, `GEMINI_MODEL`.
+2. `npm install`
+3. `npm run dev:api` and, in a second terminal, `npm run dev:web`
+4. Open http://localhost:5173
+5. Agent tests: `npm test`
 
-Investment output is educational, not financial advice.
+## Deployment
+API on Render (root directory `apps/api`), web on Vercel (root directory `apps/web`), database on MongoDB Atlas. Put the Render URL in `apps/web/vercel.json`.
+
+## Limitations
+Educational tool, not financial advice. Investment options are a fixed list. Only navigation and AI replies are available in Bangla. AI Coach sends financial figures to Google Gemini.
