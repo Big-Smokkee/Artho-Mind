@@ -10,8 +10,11 @@ router.put("/", requireAuth, async (req, res) => {
   if (Number.isFinite(income) && income >= 0) update.income = income;
   if (Number.isFinite(currentSavings) && currentSavings >= 0) update.currentSavings = currentSavings;
   if (["Low", "Medium", "High"].includes(risk)) update.risk = risk;
-  const user = await User.findByIdAndUpdate(req.userId, update, { new: true });
-  res.json({ user });
+  const u = await User.findByIdAndUpdate(req.userId, update, { new: true });
+  // Never send passwordHash back to the browser
+  res.json({
+    user: { id: u._id, name: u.name, email: u.email, income: u.income, currentSavings: u.currentSavings, risk: u.risk, weights: u.weights },
+  });
 });
 
 export default router;
