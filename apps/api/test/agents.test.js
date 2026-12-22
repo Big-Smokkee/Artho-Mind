@@ -6,6 +6,7 @@ import { rankOptions } from "../src/agents/utility.js";
 import { learn } from "../src/agents/learning.js";
 import { investAdvice } from "../src/agents/investment.js";
 import { DEFAULT_WEIGHTS } from "../src/agents/constants.js";
+import { scoreQuiz, QUESTIONS } from "../src/agents/riskQuiz.js";
 
 test("plan follows 50-30-20 without loans", () => {
   const p = makePlan(10000, []);
@@ -75,4 +76,23 @@ test("investment advice flags options above the user's risk level", () => {
   const r = investAdvice({ risk: "Low", currentSavings: 0, plan, loans: [], interests: [] });
   assert.equal(r.options.find((o) => o.name.includes("DSE")).fits, false);
   assert.equal(r.steps[0].level, "warning");
+});
+
+test("risk quiz: cautious answers give Low, bold answers give High", () => {
+  assert.equal(scoreQuiz([0, 0, 0, 0, 0]).level, "Low");
+  assert.equal(scoreQuiz([1, 1, 1, 1, 1]).level, "Medium");
+  assert.equal(scoreQuiz([2, 2, 2, 2, 2]).level, "High");
+});
+
+test("risk quiz: a risky loan caps High at Medium", () => {
+  const r = scoreQuiz([2, 2, 2, 2, 2], { riskyLoan: true });
+  assert.equal(r.level, "Medium");
+  assert.ok(r.note.length > 0);
+});
+
+test("risk quiz: invalid answers are rejected", () => {
+  assert.equal(scoreQuiz([0, 0, 0]), null);
+  assert.equal(scoreQuiz([0, 0, 0, 0, 9]), null);
+  assert.equal(scoreQuiz(["1", 0, 0, 0, 0]), null);
+  assert.equal(QUESTIONS.length, 5);
 });
