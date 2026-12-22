@@ -10,6 +10,8 @@ import loanRoutes from "./routes/loans.js";
 import dashboardRoutes from "./routes/dashboard.js";
 import advisorRoutes from "./routes/advisor.js";
 import investRoutes from "./routes/invest.js";
+import coachRoutes from "./routes/coach.js";
+import riskRoutes from "./routes/risk.js";
 
 const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
@@ -23,6 +25,8 @@ app.use("/api/loans", loanRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/advisor", advisorRoutes);
 app.use("/api/invest", investRoutes);
+app.use("/api/risk", riskRoutes);
+app.use("/api/coach", coachRoutes);
 
 // Express 4 does not catch async errors by itself, so unexpected ones end up here
 process.on("unhandledRejection", (err) => console.error("Unhandled:", err));
