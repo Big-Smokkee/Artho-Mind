@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../api.js";
 import { Alert } from "../components/ui.jsx";
 
@@ -21,6 +22,7 @@ export default function Invest() {
   return (
     <>
       <h2>Invest</h2>
+      <p className="muted small-text">Not sure about your risk level? <Link to="/profile">Take the risk quiz</Link>.</p>
       <div className="card">
         <h3>What interests you?</h3>
         <div className="chips">

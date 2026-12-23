@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { Alert } from "../components/ui.jsx";
+import RiskQuiz from "../components/RiskQuiz.jsx";
 
 export default function Profile() {
   const { user, setUser } = useAuth();
@@ -11,8 +12,14 @@ export default function Profile() {
     risk: user.risk || "Low",
   });
   const [msg, setMsg] = useState(null);
+  const [showQuiz, setShowQuiz] = useState(false);
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  const quizDone = (u) => {
+    setUser({ ...user, ...u });
+    setForm((f) => ({ ...f, risk: u.risk }));
+  };
 
   const save = async (e) => {
     e.preventDefault();
@@ -41,8 +48,13 @@ export default function Profile() {
             <option>Low</option><option>Medium</option><option>High</option>
           </select>
         </label>
+        <button type="button" className="link" onClick={() => setShowQuiz(true)}>
+          Not sure? Take the 1-minute risk quiz
+        </button>
         <button className="btn">Save profile</button>
       </form>
+
+      {showQuiz && <RiskQuiz onDone={quizDone} />}
     </>
   );
 }
