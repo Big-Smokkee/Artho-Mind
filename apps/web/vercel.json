@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://artho-mind.onrender.com"
+      "destination": "https://artho-mind.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
