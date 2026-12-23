@@ -7,6 +7,7 @@ import Expenses from "./pages/Expenses.jsx";
 import Advisor from "./pages/Advisor.jsx";
 import Goals from "./pages/Goals.jsx";
 import Invest from "./pages/Invest.jsx";
+import Coach from "./pages/Coach.jsx";
 import Profile from "./pages/Profile.jsx";
 
 function Protected() {
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="advisor" element={<Advisor />} />
         <Route path="goals" element={<Goals />} />
         <Route path="invest" element={<Invest />} />
+        <Route path="coach" element={<Coach />} />
         <Route path="profile" element={<Profile />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
