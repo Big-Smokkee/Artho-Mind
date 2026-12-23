@@ -4,11 +4,14 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import { AuthProvider } from "./auth.jsx";
 import "./styles.css";
+import { LangProvider } from "./lang.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <AuthProvider>
-      <App />
+      <LangProvider>
+        <App />
+      </LangProvider>
     </AuthProvider>
   </BrowserRouter>
 );
